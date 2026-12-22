@@ -33,8 +33,8 @@ class AuthController extends Controller
             "email" => "required|email",
             "password" => "required",
         ]);
-        $user = User::where("email", $request->email)->first();
-        if (!$user || !Hash::check($request->password, $user->password)) {
+        $user = User::where("email", $data['email'])->first();
+        if (!$user || !Hash::check($data['password'], $user->password)) {
             return response()->json(
                 [
                     "message" => "Invalid Credentials",
@@ -42,11 +42,18 @@ class AuthController extends Controller
                 401,
             );
         }
-        $token = $user->createToken('auth_token')->plainTextToken;
+        $token = $user->createToken("auth_token")->plainTextToken;
 
         return response()->json([
-            'user' => $user,
-            'token' => $token,
+            "user" => $user,
+            "token" => $token,
+        ]);
+    }
+    public function logout(Request $request) 
+    {
+        $request->user()->currentAccessToken()->delete();
+        return response()->json([
+         'message' => "logged out successfully"   
         ]);
     }
 }
