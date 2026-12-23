@@ -4,18 +4,22 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ApplicationRequest;
+use App\Models\Application;
+
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class ApplicationController extends Controller
 {
+ 
     /**
      * Display a listing of the resource.
      */
     public function index(Request $request)
     {
-        $candidatures = $request->user()->applications()->latest()->get();
+        $applications = $request->user()->applications()->latest()->get();
         return response()->json([
-            "candidatures" => $candidatures,
+            "applications" => $applications,
         ]);
     }
 
@@ -24,43 +28,43 @@ class ApplicationController extends Controller
      */
     public function store(ApplicationRequest $request)
     {
-        $candidature = $request
+        $application = $request
             ->user()
             ->applications()
             ->create($request->validated());
-        return response()->json(["data" => $candidature], 201);
+        return response()->json(["data" => $application], 201);
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Request $request, string $id)
+    public function show(Application $application)
     {
-        $candidature = $request->user()->applications()->findOrFail($id);
+        Gate::authorize('view', $application);
         return response()->json([
-            "candidature" => $candidature,
+            "application" => $application,
         ]);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(ApplicationRequest $request, string $id)
+    public function update(ApplicationRequest $request, Application $application)
     {
-        $candidature = $request->user()->applications()->findOrFail($id);
-        $candidature->update($request->validated());
-
+        Gate::authorize('update', $application);
+        $application->update($request->validated());
         return response()->json([
-            "candidature" => $candidature,
+            "application" => $application,
         ]);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Request $request, string $id)
+    public function destroy(Application $application)
     {
-        $request->user()->applications()->findOrFail($id)->delete();
+        Gate::authorize('delete', $application);
+        $application->delete();
         return response()->noContent();
     }
 }
