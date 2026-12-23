@@ -55,14 +55,28 @@ class ApplicationController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $data = $request->validate([
+            "company" => "sometimes|required|string|min:2",
+            "position" => "sometimes|required|string",
+            "status" => "sometimes|required|string|in:applied,interview,offer,rejected",
+            "applied_at" => "sometimes|required|date",
+            "link" => "sometimes|nullable|url",
+            "notes" => "sometimes|nullable|string",
+        ]);
+        $candidature = $request->user()->applications()->findOrFail($id);
+        $candidature->update($data);
+
+        return response()->json([
+            'candidature' => $candidature,
+        ]);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy( Request $request, string $id)
     {
-        //
+        $request->user()->applications()->findOrFail($id)->delete();
+        return response()->noContent();
     }
 }
