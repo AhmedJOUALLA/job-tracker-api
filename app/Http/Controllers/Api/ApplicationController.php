@@ -10,10 +10,14 @@ class ApplicationController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $candidatures = $request->user()->applications()->latest()->get();
+        return response()->json([
+            'candidatures' => $candidatures,
+        ]);
     }
+    
 
     /**
      * Store a newly created resource in storage.
@@ -38,9 +42,12 @@ class ApplicationController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(Request $request, string $id)
     {
-        //
+        $candidature = $request->user()->applications()->findOrFail($id);
+        return response()->json([
+            'candidature' => $candidature,
+        ]);
     }
 
     /**
