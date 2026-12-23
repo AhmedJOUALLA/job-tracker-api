@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ApplicationRequest;
 use Illuminate\Http\Request;
 
 class ApplicationController extends Controller
@@ -14,29 +15,20 @@ class ApplicationController extends Controller
     {
         $candidatures = $request->user()->applications()->latest()->get();
         return response()->json([
-            'candidatures' => $candidatures,
+            "candidatures" => $candidatures,
         ]);
     }
-    
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(ApplicationRequest $request)
     {
-        $data = $request->validate([
-            "company" => "required|string|min:2",
-            "position" => "required|string",
-            "status" => "required|string|in:applied,interview,offer,rejected",
-            "applied_at" => "required|date",
-            "link" => "nullable|url",
-            "notes" => "nullable|string",
-        ]);
-        $candidature = $request->user()->applications()->create($data);
-        return response()->json([
-            'message' => 'Candidature creee avec succes',
-            'data' => $candidature,
-        ], 201);
+        $candidature = $request
+            ->user()
+            ->applications()
+            ->create($request->validated());
+        return response()->json(["data" => $candidature], 201);
     }
 
     /**
@@ -46,35 +38,27 @@ class ApplicationController extends Controller
     {
         $candidature = $request->user()->applications()->findOrFail($id);
         return response()->json([
-            'candidature' => $candidature,
+            "candidature" => $candidature,
         ]);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(ApplicationRequest $request, string $id)
     {
-        $data = $request->validate([
-            "company" => "sometimes|required|string|min:2",
-            "position" => "sometimes|required|string",
-            "status" => "sometimes|required|string|in:applied,interview,offer,rejected",
-            "applied_at" => "sometimes|required|date",
-            "link" => "sometimes|nullable|url",
-            "notes" => "sometimes|nullable|string",
-        ]);
         $candidature = $request->user()->applications()->findOrFail($id);
-        $candidature->update($data);
+        $candidature->update($request->validated());
 
         return response()->json([
-            'candidature' => $candidature,
+            "candidature" => $candidature,
         ]);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy( Request $request, string $id)
+    public function destroy(Request $request, string $id)
     {
         $request->user()->applications()->findOrFail($id)->delete();
         return response()->noContent();
