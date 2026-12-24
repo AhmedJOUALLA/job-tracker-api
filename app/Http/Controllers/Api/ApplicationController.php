@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers\Api;
-
+use App\Http\Resources\ApplicationResource;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ApplicationRequest;
 use App\Models\Application;
@@ -9,18 +9,17 @@ use App\Models\Application;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
+
+
 class ApplicationController extends Controller
 {
- 
     /**
      * Display a listing of the resource.
      */
     public function index(Request $request)
     {
         $applications = $request->user()->applications()->latest()->get();
-        return response()->json([
-            "applications" => $applications,
-        ]);
+        return ApplicationResource::collection($applications);
     }
 
     /**
@@ -32,7 +31,9 @@ class ApplicationController extends Controller
             ->user()
             ->applications()
             ->create($request->validated());
-        return response()->json(["data" => $application], 201);
+        return new ApplicationResource($application)
+            ->response()
+            ->setStatusCode(201);
     }
 
     /**
@@ -40,22 +41,20 @@ class ApplicationController extends Controller
      */
     public function show(Application $application)
     {
-        Gate::authorize('view', $application);
-        return response()->json([
-            "application" => $application,
-        ]);
+        Gate::authorize("view", $application);
+        return new ApplicationResource($application);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(ApplicationRequest $request, Application $application)
-    {
-        Gate::authorize('update', $application);
+    public function update(
+        ApplicationRequest $request,
+        Application $application,
+    ) {
+        Gate::authorize("update", $application);
         $application->update($request->validated());
-        return response()->json([
-            "application" => $application,
-        ]);
+        return new ApplicationResource($application);
     }
 
     /**
@@ -63,7 +62,7 @@ class ApplicationController extends Controller
      */
     public function destroy(Application $application)
     {
-        Gate::authorize('delete', $application);
+        Gate::authorize("delete", $application);
         $application->delete();
         return response()->noContent();
     }
