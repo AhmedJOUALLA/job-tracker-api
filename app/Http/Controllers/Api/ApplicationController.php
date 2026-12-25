@@ -9,8 +9,6 @@ use App\Models\Application;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
-
-
 class ApplicationController extends Controller
 {
     /**
@@ -18,7 +16,21 @@ class ApplicationController extends Controller
      */
     public function index(Request $request)
     {
-        $applications = $request->user()->applications()->latest()->get();
+        $request->validate([
+            "status" => "nullable|in:applied,interview,offer,rejected",
+            "search" => "nullable|string|max:100",
+        ]);
+        $applications = $request
+            ->user()
+            ->applications()
+            ->when($request->status, function ($query, $status) {
+                $query->where("status", $status);
+            })
+            ->when($request->company, function ($query, $search){
+                $query->where("company", "like", "%{$search}%");
+            })
+            ->latest()
+            ->get();
         return ApplicationResource::collection($applications);
     }
 
