@@ -26,7 +26,7 @@ class ApplicationController extends Controller
             ->when($request->status, function ($query, $status) {
                 $query->where("status", $status);
             })
-            ->when($request->search, function ($query, $search){
+            ->when($request->search, function ($query, $search) {
                 $query->where("company", "like", "%{$search}%");
             })
             ->latest()
@@ -77,5 +77,18 @@ class ApplicationController extends Controller
         Gate::authorize("delete", $application);
         $application->delete();
         return response()->noContent();
+    }
+
+    public function stats()
+    {
+        return response()->json([
+            "total" => 0,
+            "by_status" => [
+                "applied" => 0,
+                "interview" => 0,
+                "offer" => 0,
+                "rejected" => 0,
+            ],
+        ]);
     }
 }
