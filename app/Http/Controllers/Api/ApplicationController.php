@@ -79,16 +79,23 @@ class ApplicationController extends Controller
         return response()->noContent();
     }
 
-    public function stats()
+    public function stats(Request $request)
     {
+        $counts = $request
+            ->user()
+            ->applications()
+            ->selectRaw("status, count(*) as total")
+            ->groupBy("status")
+            ->pluck("total", "status");
+        $byStatus = [
+            "applied" => $counts->get("applied", 0),
+            "interview" => $counts->get("interview", 0),
+            "offer" => $counts->get("offer", 0),
+            "rejected" => $counts->get("rejected", 0),
+        ];
         return response()->json([
-            "total" => 0,
-            "by_status" => [
-                "applied" => 0,
-                "interview" => 0,
-                "offer" => 0,
-                "rejected" => 0,
-            ],
+            "total" => array_sum($byStatus),
+            "by_status" => $byStatus,
         ]);
     }
 }
