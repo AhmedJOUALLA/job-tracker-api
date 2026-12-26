@@ -26,7 +26,7 @@ class ApplicationController extends Controller
             ->when($request->status, function ($query, $status) {
                 $query->where("status", $status);
             })
-            ->when($request->company, function ($query, $search){
+            ->when($request->search, function ($query, $search){
                 $query->where("company", "like", "%{$search}%");
             })
             ->latest()
