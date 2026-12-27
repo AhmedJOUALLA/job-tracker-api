@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Application;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
@@ -17,23 +18,41 @@ class ApplicationTest extends TestCase
 
         $response->assertStatus(401);
     }
+    
     public function test_user_can_create_an_application(): void
     {
         //Arrange
         $user = User::factory()->create();
         //Act
-        $response = $this->actingAs($user, 'sanctum')
-        ->postJson('/api/applications', [
-            'company' => 'Capgemini',
-            'position' => 'Stagiaire developpeur web',
-            'status' => 'applied',
-            'applied_at' => '2026-01-20',
-        ]);
+        $response = $this->actingAs($user, "sanctum")->postJson(
+            "/api/applications",
+            [
+                "company" => "Capgemini",
+                "position" => "Stagiaire developpeur web",
+                "status" => "applied",
+                "applied_at" => "2026-01-20",
+            ],
+        );
         //Assert
-        $response->assertStatus(201)->assertJsonPath('data.company', 'Capgemini');
-        $this->assertDatabaseHas('applications', [
-            'company' => 'Capgemini',
-            'user_id' => $user->id,
+        $response
+            ->assertStatus(201)
+            ->assertJsonPath("data.company", "Capgemini");
+        $this->assertDatabaseHas("applications", [
+            "company" => "Capgemini",
+            "user_id" => $user->id,
         ]);
+    }
+    
+    public function test_user_cannot_view_another_users_applications(): void
+    {
+        $owner = User::factory()->create();
+        $intruder = User::factory()->create();
+        $application = Application::factory()->for($owner)->create();
+
+        $response = $this->actingAs($intruder, "sanctum")->getJson(
+            "/api/applications/{$application->id}",
+        );
+
+        $response->assertStatus(403);
     }
 }
