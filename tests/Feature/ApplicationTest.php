@@ -18,7 +18,7 @@ class ApplicationTest extends TestCase
 
         $response->assertStatus(401);
     }
-    
+
     public function test_user_can_create_an_application(): void
     {
         //Arrange
@@ -42,7 +42,7 @@ class ApplicationTest extends TestCase
             "user_id" => $user->id,
         ]);
     }
-    
+
     public function test_user_cannot_view_another_users_applications(): void
     {
         $owner = User::factory()->create();
@@ -54,5 +54,19 @@ class ApplicationTest extends TestCase
         );
 
         $response->assertStatus(403);
+    }
+
+    public function test_user_only_sees_own_applications(): void
+    {
+        $A = User::factory()->create();
+        $B = User::factory()->create();
+        $appsA = Application::factory()->count(3)->for($A)->create();
+        $appsB = Application::factory()->count(2)->for($B)->create();
+
+        $response = $this->actingAs($A, "sanctum")->getJson(
+            "/api/applications",
+        );
+
+        $response->assertStatus(200)->assertJsonCount(3, "data");
     }
 }
