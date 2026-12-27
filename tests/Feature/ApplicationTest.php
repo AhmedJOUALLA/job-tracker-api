@@ -111,4 +111,19 @@ class ApplicationTest extends TestCase
             "status" => "offer",
         ]);
     }
+
+    public function test_user_can_delete_own_application(): void
+    {
+        $user = User::factory()->create();
+        $application = Application::factory()->for($user)->create();
+
+        $response = $this->actingAs($user, 'sanctum')->deleteJson(
+        "/api/applications/{$application->id}"
+        );
+
+        $response->assertStatus(204);
+        $this->assertDatabaseMissing('applications', [
+            'id' => $application->id,
+        ]);
+    }
 }
