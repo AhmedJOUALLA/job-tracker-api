@@ -74,13 +74,41 @@ class ApplicationTest extends TestCase
     {
         $user = User::factory()->create();
 
-        Application::factory()->count(3)->for($user)->create(['status' => 'interview']);
-        Application::factory()->count(2)->for($user)->create(['status' => 'applied']);
-        
-        $response = $this->actingAs($user, 'sanctum')->getJson(
-        "/api/applications?status=interview",
+        Application::factory()
+            ->count(3)
+            ->for($user)
+            ->create(["status" => "interview"]);
+        Application::factory()
+            ->count(2)
+            ->for($user)
+            ->create(["status" => "applied"]);
+
+        $response = $this->actingAs($user, "sanctum")->getJson(
+            "/api/applications?status=interview",
         );
 
         $response->assertStatus(200)->assertJsonCount(3, "data");
+    }
+
+    public function test_user_can_update_own_application(): void
+    {
+        $user = User::factory()->create();
+        $application = Application::factory()
+            ->for($user)
+            ->create([
+                "status" => "applied",
+            ]);
+
+        $response = $this->actingAs($user, "sanctum")->putJson(
+            "/api/applications/{$application->id}",
+            ["status" => "offer"],
+        );
+
+        $response->assertStatus(200);
+        $this->assertDatabaseHas("applications", [
+            "id" => $application->id,
+            "user_id" => $user->id,
+            "status" => "offer",
+        ]);
     }
 }
