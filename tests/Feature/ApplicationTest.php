@@ -69,4 +69,18 @@ class ApplicationTest extends TestCase
 
         $response->assertStatus(200)->assertJsonCount(3, "data");
     }
+
+    public function test_user_can_filter_applications_by_status(): void
+    {
+        $user = User::factory()->create();
+
+        Application::factory()->count(3)->for($user)->create(['status' => 'interview']);
+        Application::factory()->count(2)->for($user)->create(['status' => 'applied']);
+        
+        $response = $this->actingAs($user, 'sanctum')->getJson(
+        "/api/applications?status=interview",
+        );
+
+        $response->assertStatus(200)->assertJsonCount(3, "data");
+    }
 }
