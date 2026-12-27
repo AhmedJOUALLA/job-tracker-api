@@ -117,13 +117,27 @@ class ApplicationTest extends TestCase
         $user = User::factory()->create();
         $application = Application::factory()->for($user)->create();
 
-        $response = $this->actingAs($user, 'sanctum')->deleteJson(
-        "/api/applications/{$application->id}"
+        $response = $this->actingAs($user, "sanctum")->deleteJson(
+            "/api/applications/{$application->id}",
         );
 
         $response->assertStatus(204);
-        $this->assertDatabaseMissing('applications', [
-            'id' => $application->id,
+        $this->assertDatabaseMissing("applications", [
+            "id" => $application->id,
         ]);
+    }
+
+    public function test_validation_rejects_invalid_status(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user, "sanctum")->postJson(
+            "/api/applications",
+            [
+                "status" => "pending",
+            ],
+        );
+
+        $response->assertStatus(422)->assertJsonValidationErrors("status");
     }
 }
